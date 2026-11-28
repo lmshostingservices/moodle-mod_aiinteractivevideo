@@ -208,7 +208,7 @@ class mod_aiinteractivevideo_mod_form extends moodleform_mod {
             $accents[$key] = get_string('accent_' . $key, 'mod_aiinteractivevideo');
         }
         $mform->addElement('select', 'accent', get_string('accent', 'mod_aiinteractivevideo'), $accents);
-        $mform->setDefault('accent', 'indigo');
+        $mform->setDefault('accent', 'blue');
         $mform->addHelpButton('accent', 'accent', 'mod_aiinteractivevideo');
 
         // Grade: the maximum is the number of interactions, so the teacher does not set it.

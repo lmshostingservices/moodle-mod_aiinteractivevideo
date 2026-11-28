@@ -66,5 +66,58 @@ function xmldb_aiinteractivevideo_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026111100, 'aiinteractivevideo');
     }
 
+    if ($oldversion < 2026112800) {
+        // Responsible AI (EU AI Act): review before publishing, provenance of each interaction and a decision log.
+        $table = new xmldb_table('aiinteractivevideo');
+        $fields = [
+            new xmldb_field('reviewstatus', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '0', 'genstatus'),
+            new xmldb_field('reviewedby', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'reviewstatus'),
+            new xmldb_field('timereviewed', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'reviewedby'),
+        ];
+        foreach ($fields as $field) {
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+        $field = new xmldb_field('accent', XMLDB_TYPE_CHAR, '10', null, XMLDB_NOTNULL, null, 'blue', 'leaderboard');
+        $dbman->change_field_default($table, $field);
+
+        $table = new xmldb_table('aiinteractivevideo_section');
+        $fields = [
+            new xmldb_field('aiorigin', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '0', 'feedbackwrong'),
+            new xmldb_field('airequestid', XMLDB_TYPE_CHAR, '64', null, null, null, null, 'aiorigin'),
+        ];
+        foreach ($fields as $field) {
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+        // Interactions that already exist were made by LMS Labs AI (the only generator since 1.0) and have been live:
+        // mark them as AI drafts that a person has already published.
+        $DB->set_field('aiinteractivevideo_section', 'aiorigin', 1);
+
+        $table = new xmldb_table('aiinteractivevideo_ailog');
+        if (!$dbman->table_exists($table)) {
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE);
+            $table->add_field('aiinteractivevideoid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL);
+            $table->add_field('courseid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+            $table->add_field('userid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+            $table->add_field('action', XMLDB_TYPE_CHAR, '20', null, XMLDB_NOTNULL);
+            $table->add_field('requestid', XMLDB_TYPE_CHAR, '64', null, XMLDB_NOTNULL);
+            $table->add_field('model', XMLDB_TYPE_CHAR, '100', null, XMLDB_NOTNULL);
+            $table->add_field('credits', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+            $table->add_field('aicount', XMLDB_TYPE_INTEGER, '6', null, XMLDB_NOTNULL, null, '0');
+            $table->add_field('editedcount', XMLDB_TYPE_INTEGER, '6', null, XMLDB_NOTNULL, null, '0');
+            $table->add_field('reviewsecs', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+            $table->add_field('timecreated', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+            $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+            $table->add_key('aiinteractivevideoid', XMLDB_KEY_FOREIGN, ['aiinteractivevideoid'], 'aiinteractivevideo', ['id']);
+            $table->add_index('userid', XMLDB_INDEX_NOTUNIQUE, ['userid']);
+            $table->add_index('timecreated', XMLDB_INDEX_NOTUNIQUE, ['timecreated']);
+            $dbman->create_table($table);
+        }
+        upgrade_mod_savepoint(true, 2026112800, 'aiinteractivevideo');
+    }
+
     return true;
 }

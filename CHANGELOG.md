@@ -2,6 +2,26 @@
 
 All notable changes to AI interactive video (mod_aiinteractivevideo) are documented here.
 
+## [v1.3.0] - 2026-11-28
+
+### Added: responsible AI (EU AI Act)
+- Review before publishing: a new AI draft is hidden from learners until a teacher confirms they checked every interaction, including the correct answers, and selects Publish to learners. Teachers can still preview the draft. The server refuses attempts by learners on an unpublished draft. Administrators can turn the rule off (not recommended).
+- Provenance: every interaction records whether LMS Labs AI drafted it, a teacher changed an AI draft, or a teacher wrote it, plus the LMS Labs request that drafted it. The content creator shows it as badges. The learner's interaction card carries it in machine-readable form (`data-ai-generated` and an IPTC digital source type) for Article 50(2).
+- Learner notice on the start screen that questions were drafted with AI and checked by the teacher, and that answers are marked by fixed rules, not AI (on by default).
+- Site-wide pause switch for LMS Labs AI. Nothing is sent and no credits are used while paused; an unfinished request is kept for later so it can never be charged twice.
+- Decision log (who, when, request ID, model, credits, interactions drafted and edited, review time) with oversight figures on the settings page, a CSV download for administrators, a daily clean-up task and a minimum retention of six months. Covered by the Privacy API.
+- "Using AI responsibly" panel (AI literacy) in the content creator.
+- docs/eu-ai-act.md: classification, dates, provider and deployer duties, feature matrix and instructions for use.
+
+### Changed: Moodle Design System
+- The content creator (Edit interactions page) is rebuilt with Moodle Design System components: Button, Badge, Alert and Checkbox anatomy, Font Awesome icons, MDS spacing, radii and type, in the LMS Labs premium finish.
+- All plugin colours, radii and font weights now come from Moodle Design System tokens (@moodlehq/design-system 5.6.0), scoped to the plugin so themes are never affected. Dark mode follows Moodle 5.3.
+- Moodle blue (#0f6cbf) is the default accent for new activities; the other accents use MDS colour ramps. Existing activities keep their accent.
+- Buttons follow MDS sizes (40 px, small 32 px) and weights.
+
+### Upgrade
+- New fields: activity review status and reviewer, interaction provenance and request ID; new table for the decision log. Interactions that already exist are marked as AI drafts that are already published, so learners are not interrupted.
+
 ## [v1.2.1] - 2026-11-13
 
 ### Added

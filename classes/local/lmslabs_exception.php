@@ -54,6 +54,8 @@ class lmslabs_exception extends \moodle_exception {
     public const UNRESOLVED = 'lmslabs_unresolved';
     /** @var string LMS Labs sent an answer the plugin cannot read. */
     public const BADRESPONSE = 'lmslabs_badresponse';
+    /** @var string An administrator paused LMS Labs AI on this site (nothing was sent). */
+    public const PAUSED = 'lmslabs_paused';
 
     /** @var string Reason, one of the constants above. */
     public $reason;

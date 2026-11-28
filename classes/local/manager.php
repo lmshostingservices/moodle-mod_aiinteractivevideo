@@ -108,6 +108,13 @@ class manager {
         bool $retry = false
     ): void {
         global $DB;
+        if (responsible_ai::paused()) {
+            // Paused by an administrator: nothing is sent, and an unfinished request keeps its key for later.
+            $e = new lmslabs_exception(lmslabs_exception::PAUSED);
+            responsible_ai::log($instance, $userid, 'blocked');
+            self::fail_generation($instance, $e);
+            throw $e;
+        }
         if (!lmslabs::configured()) {
             $e = new lmslabs_exception(lmslabs_exception::NOTCONFIGURED);
             self::fail_generation($instance, $e);
@@ -121,6 +128,7 @@ class manager {
             $key = lmslabs::new_key();
             self::store_request($context, ai_generator::request_body($instance, $key));
             set_config('genkey_' . $instance->id, $key, 'mod_aiinteractivevideo');
+            set_config('genuser_' . $instance->id, $userid, 'mod_aiinteractivevideo');
         }
         unset_config('generror_' . $instance->id, 'mod_aiinteractivevideo');
         $DB->set_field('aiinteractivevideo', 'genstatus', self::GEN_PENDING, ['id' => $instance->id]);
@@ -177,6 +185,11 @@ class manager {
                 return $DB->count_records('aiinteractivevideo_section', ['aiinteractivevideoid' => $instance->id]);
             }
             $instance = $DB->get_record('aiinteractivevideo', ['id' => $instance->id], '*', MUST_EXIST);
+            if (responsible_ai::paused()) {
+                $e = new lmslabs_exception(lmslabs_exception::PAUSED);
+                self::fail_generation($instance, $e);
+                throw $e;
+            }
             try {
                 $context = \context_module::instance(
                     get_coursemodule_from_instance('aiinteractivevideo', $instance->id, 0, false, MUST_EXIST)->id
@@ -198,7 +211,19 @@ class manager {
                 self::fail_generation($instance, $wrapped);
                 throw $wrapped;
             }
+            foreach ($sections as $section) {
+                $section->aiorigin = responsible_ai::ORIGIN_AI;
+                $section->airequestid = $key;
+            }
             self::replace_sections($instance, $sections);
+            $requester = (int)get_config('mod_aiinteractivevideo', 'genuser_' . $instance->id);
+            responsible_ai::after_generation(
+                $instance,
+                $requester,
+                $key,
+                ai_generator::$lastmodel,
+                ai_generator::$lastreplayed ? 0 : lmslabs::COST
+            );
             self::clear_request($instance->id);
             unset_config('generror_' . $instance->id, 'mod_aiinteractivevideo');
             $DB->set_field('aiinteractivevideo', 'genstatus', self::GEN_READY, ['id' => $instance->id]);
@@ -216,7 +241,7 @@ class manager {
      */
     private static function fail_generation(stdClass $instance, lmslabs_exception $e): void {
         global $DB;
-        if (!$e->may_be_charged()) {
+        if (!$e->may_be_charged() && $e->reason !== lmslabs_exception::PAUSED) {
             // A definite answer that nothing was charged: the next try is a new request.
             self::clear_request($instance->id);
         }
@@ -235,6 +260,7 @@ class manager {
      */
     public static function forget_generation(int $instanceid): void {
         self::clear_request($instanceid);
+        unset_config('reviewstart_' . $instanceid, 'mod_aiinteractivevideo');
         unset_config('generror_' . $instanceid, 'mod_aiinteractivevideo');
     }
 
@@ -277,6 +303,7 @@ class manager {
      */
     private static function clear_request(int $instanceid): void {
         unset_config('genkey_' . $instanceid, 'mod_aiinteractivevideo');
+        unset_config('genuser_' . $instanceid, 'mod_aiinteractivevideo');
         $cm = get_coursemodule_from_instance('aiinteractivevideo', $instanceid, 0, false, IGNORE_MISSING);
         if ($cm) {
             $context = \context_module::instance($cm->id, IGNORE_MISSING);
@@ -484,6 +511,7 @@ class manager {
                 'points' => $r ? (int)$r->points : 0,
                 'tries' => $r ? (int)$r->tries : 0,
                 'hashint' => trim((string)$section->hint) !== '' || interaction::max_hints($section, $attempt->salt) > 0,
+                'aigenerated' => responsible_ai::marker($section)['generated'] ?? '',
             ] + $payload;
         }
         return [

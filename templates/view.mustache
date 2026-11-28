@@ -34,7 +34,9 @@
         "canmanage": true,
         "editurl": "#",
         "reporturl": "#",
-        "guest": false,
+        "guest": false, "awaitingreview": false,
+        "ainotice": {"generated": "ai", "sourcetype": "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia",
+            "text": "The questions in this activity were drafted with LMS Labs AI and checked by your teacher."},
         "passpoints": "",
         "modes": [
             {"key": "learn", "title": "Learn", "bestfor": "Best for learning", "enabled": true, "done": false, "meta": "",
@@ -43,7 +45,7 @@
         "chapters": [{"number": 1, "title": "Intro", "time": "0:00", "type": "Card select", "typekey": "cardselect"}]
     }
 }}
-<div id="{{uniqid}}" class="aiv-app aiv-accent-{{accent}}" data-config="{{config}}">
+<div id="{{uniqid}}" class="aiv-app mds-premium aiv-accent-{{accent}}" data-config="{{config}}">
     <div class="aiv-shell" data-region="shell" tabindex="-1">
         <div class="aiv-canvas" data-region="canvas">
             <header class="aiv-topbar">
@@ -163,6 +165,16 @@
                             <p class="aiv-muted">{{#str}} aipending, mod_aiinteractivevideo {{/str}}</p>
                         </div>
                         {{/pending}}
+                        {{#awaitingreview}}
+                        <div class="mds-alert alert alert-warning aiv-mds-alert" role="status">
+                            <i class="fa-solid fa-user-check aiv-mds-alert-icon" aria-hidden="true"></i>
+                            <div class="aiv-mds-alert-body">
+                                <strong class="mds-alert-title">{{#str}} ra_awaiting_title, mod_aiinteractivevideo {{/str}}</strong>
+                                <p>{{#str}} ra_awaiting_view, mod_aiinteractivevideo {{/str}}</p>
+                                <a class="mds-btn btn btn-primary mds-btn--size-sm aiv-btn aiv-btn-primary aiv-btn-sm" href="{{editurl}}">{{#str}} ra_reviewnow, mod_aiinteractivevideo {{/str}}</a>
+                            </div>
+                        </div>
+                        {{/awaitingreview}}
                         {{#failed}}
                         <div class="aiv-alert" role="alert">{{failmessage}}{{#buyurl}} <a href="{{buyurl}}" target="_blank" rel="noopener">{{#str}} lmslabs_buy, mod_aiinteractivevideo {{/str}}</a>{{/buyurl}} <a href="{{editurl}}">{{#str}} editinteractions, mod_aiinteractivevideo {{/str}}</a></div>
                         {{/failed}}
@@ -218,6 +230,12 @@
                             {{/modes}}
                         </div>
                         {{#guest}}<p class="aiv-note">{{#str}} noguestattempts, mod_aiinteractivevideo {{/str}}</p>{{/guest}}
+                        {{#ainotice}}
+                        <div class="aiv-ai-notice aiv-ai-content" data-ai-generated="{{ainotice.generated}}" data-ai-digital-source-type="{{ainotice.sourcetype}}">
+                            <span class="mds-badge mds-badge--has-icon badge aiv-badge aiv-badge-ai"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>{{#str}} ra_badge_ai, mod_aiinteractivevideo {{/str}}</span>
+                            <p>{{ainotice.text}}</p>
+                        </div>
+                        {{/ainotice}}
                         {{/ready}}
                     </div>
                     <div class="aiv-dynamic" data-region="dynamic" hidden></div>

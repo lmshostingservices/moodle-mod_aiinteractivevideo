@@ -58,6 +58,15 @@ class provider implements
             'timestart' => 'privacy:metadata:attempt:timestart',
             'timefinish' => 'privacy:metadata:attempt:timefinish',
         ], 'privacy:metadata:attempt');
+        $collection->add_database_table('aiinteractivevideo_ailog', [
+            'userid' => 'privacy:metadata:ailog:userid',
+            'action' => 'privacy:metadata:ailog:action',
+            'reviewsecs' => 'privacy:metadata:ailog:reviewsecs',
+            'timecreated' => 'privacy:metadata:ailog:timecreated',
+        ], 'privacy:metadata:ailog');
+        $collection->add_database_table('aiinteractivevideo', [
+            'reviewedby' => 'privacy:metadata:reviewedby',
+        ], 'privacy:metadata:reviewedby');
         $collection->add_database_table('aiinteractivevideo_response', [
             'attemptid' => 'privacy:metadata:response:attemptid',
             'sectionid' => 'privacy:metadata:response:sectionid',
@@ -97,6 +106,17 @@ class provider implements
                  WHERE a.userid = :userid";
         $contextlist = new contextlist();
         $contextlist->add_from_sql($sql, ['ctxlevel' => CONTEXT_MODULE, 'modname' => 'aiinteractivevideo', 'userid' => $userid]);
+        // Teachers in the responsible AI decision log, or who published an AI draft.
+        $sql = "SELECT ctx.id
+                  FROM {context} ctx
+                  JOIN {course_modules} cm ON cm.id = ctx.instanceid AND ctx.contextlevel = :ctxlevel
+                  JOIN {modules} m ON m.id = cm.module AND m.name = :modname
+                  JOIN {aiinteractivevideo} a ON a.id = cm.instance
+                 WHERE a.reviewedby = :userid1
+                    OR EXISTS (SELECT 1 FROM {aiinteractivevideo_ailog} l
+                                WHERE l.aiinteractivevideoid = a.id AND l.userid = :userid2)";
+        $contextlist->add_from_sql($sql, ['ctxlevel' => CONTEXT_MODULE, 'modname' => 'aiinteractivevideo',
+            'userid1' => $userid, 'userid2' => $userid]);
         return $contextlist;
     }
 
@@ -116,6 +136,18 @@ class provider implements
                   JOIN {aiinteractivevideo_attempt} a ON a.aiinteractivevideoid = cm.instance
                  WHERE cm.id = :cmid";
         $userlist->add_from_sql('userid', $sql, ['modname' => 'aiinteractivevideo', 'cmid' => $context->instanceid]);
+        $sql = "SELECT l.userid
+                  FROM {course_modules} cm
+                  JOIN {modules} m ON m.id = cm.module AND m.name = :modname
+                  JOIN {aiinteractivevideo_ailog} l ON l.aiinteractivevideoid = cm.instance
+                 WHERE cm.id = :cmid AND l.userid > 0";
+        $userlist->add_from_sql('userid', $sql, ['modname' => 'aiinteractivevideo', 'cmid' => $context->instanceid]);
+        $sql = "SELECT a.reviewedby
+                  FROM {course_modules} cm
+                  JOIN {modules} m ON m.id = cm.module AND m.name = :modname
+                  JOIN {aiinteractivevideo} a ON a.id = cm.instance
+                 WHERE cm.id = :cmid AND a.reviewedby > 0";
+        $userlist->add_from_sql('reviewedby', $sql, ['modname' => 'aiinteractivevideo', 'cmid' => $context->instanceid]);
     }
 
     /**
@@ -134,6 +166,7 @@ class provider implements
             if (!$cm) {
                 continue;
             }
+            self::export_ailog($context, (int)$cm->instance, $userid);
             $attempts = $DB->get_records(
                 'aiinteractivevideo_attempt',
                 ['aiinteractivevideoid' => $cm->instance, 'userid' => $userid],
@@ -200,6 +233,7 @@ class provider implements
         $cm = get_coursemodule_from_id('aiinteractivevideo', $context->instanceid);
         if ($cm) {
             self::delete_attempts((int)$cm->instance, null);
+            self::anonymise_ailog((int)$cm->instance, null);
         }
     }
 
@@ -217,6 +251,7 @@ class provider implements
             $cm = get_coursemodule_from_id('aiinteractivevideo', $context->instanceid);
             if ($cm) {
                 self::delete_attempts((int)$cm->instance, [$userid]);
+                self::anonymise_ailog((int)$cm->instance, [$userid]);
             }
         }
     }
@@ -234,6 +269,7 @@ class provider implements
         $cm = get_coursemodule_from_id('aiinteractivevideo', $context->instanceid);
         if ($cm && $userlist->get_userids()) {
             self::delete_attempts((int)$cm->instance, array_map('intval', $userlist->get_userids()));
+            self::anonymise_ailog((int)$cm->instance, array_map('intval', $userlist->get_userids()));
         }
     }
 
@@ -258,5 +294,63 @@ class provider implements
             $DB->delete_records_select('aiinteractivevideo_response', "attemptid $insql", $aparams);
             $DB->delete_records_select('aiinteractivevideo_attempt', "id $insql", $aparams);
         }
+    }
+
+    /**
+     * Exports the user's entries in the responsible AI decision log of one activity.
+     *
+     * @param \context $context
+     * @param int $instanceid
+     * @param int $userid
+     */
+    private static function export_ailog(\context $context, int $instanceid, int $userid): void {
+        global $DB;
+        $rows = [];
+        foreach (
+            $DB->get_records(
+                'aiinteractivevideo_ailog',
+                ['aiinteractivevideoid' => $instanceid, 'userid' => $userid],
+                'timecreated'
+            ) as $l
+        ) {
+            $rows[] = [
+                'action' => $l->action,
+                'aiinteractions' => (int)$l->aicount,
+                'editedbyteacher' => (int)$l->editedcount,
+                'reviewseconds' => (int)$l->reviewsecs,
+                'time' => transform::datetime($l->timecreated),
+            ];
+        }
+        $published = $DB->get_record('aiinteractivevideo', ['id' => $instanceid, 'reviewedby' => $userid], 'id, timereviewed');
+        if (!$rows && !$published) {
+            return;
+        }
+        $data = ['log' => $rows];
+        if ($published) {
+            $data['publishedaidraft'] = transform::datetime($published->timereviewed);
+        }
+        writer::with_context($context)->export_data([get_string('ra_heading', 'mod_aiinteractivevideo')], (object)$data);
+    }
+
+    /**
+     * Removes the people from the decision log of an activity but keeps the entries (who is replaced by nobody), so
+     * the record of AI drafts and reviews stays complete.
+     *
+     * @param int $instanceid
+     * @param int[]|null $userids
+     */
+    private static function anonymise_ailog(int $instanceid, ?array $userids): void {
+        global $DB;
+        $params = ['id' => $instanceid];
+        $where = 'aiinteractivevideoid = :id';
+        $iwhere = 'id = :id';
+        if ($userids !== null) {
+            [$insql, $uparams] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED, 'u');
+            $where .= " AND userid $insql";
+            $iwhere .= " AND reviewedby $insql";
+            $params += $uparams;
+        }
+        $DB->set_field_select('aiinteractivevideo_ailog', 'userid', 0, $where, $params);
+        $DB->set_field_select('aiinteractivevideo', 'reviewedby', 0, $iwhere, $params);
     }
 }

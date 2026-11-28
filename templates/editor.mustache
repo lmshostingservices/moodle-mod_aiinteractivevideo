@@ -17,50 +17,103 @@
 {{!
     @template mod_aiinteractivevideo/editor
 
-    Interaction builder page.
+    Content creator: review, edit and publish the interactions of one activity. Built with Moodle Design System
+    components (Button, Badge, Alert, Checkbox) in the LMS Labs premium finish, with the responsible AI controls
+    (review before publishing, provenance badges, AI literacy panel).
 
     Example context (json):
     {
-        "cmid": 3, "name": "How the heart pumps", "thumbnail": "", "count": 1, "duration": "4:27", "transcriptlines": 93,
-        "hassections": true, "viewurl": "#", "settingsurl": "#", "addurl": "#",
+        "cmid": 3, "name": "Dial in the perfect espresso", "thumbnail": "", "count": 1, "duration": "1:28",
+        "transcriptlines": 41, "hassections": true, "viewurl": "#", "settingsurl": "#", "addurl": "#",
         "configured": true, "cost": 100, "failed": false, "failmessage": "", "buyurl": "", "pending": false,
-        "sections": [{"number": 1, "id": 5, "title": "Intro", "start": "0:00", "end": "0:44", "typekey": "cardselect",
-            "typename": "Card select", "prompt": "Tap", "content": "* A", "hint": "", "feedbackcorrect": "",
-            "feedbackwrong": "", "left": 0, "width": 20, "editurl": "#", "deleteurl": "#"}]
+        "paused": false, "awaiting": true, "publishurl": "#", "sesskey": "abc", "hasai": true, "reviewedby": "",
+        "aistats": {"ai": 1, "edited": 0, "human": 0, "total": 1, "aitotal": 1, "editedpercent": 0},
+        "sections": [{"number": 1, "id": 5, "title": "Grind size", "start": "0:00", "end": "0:14",
+            "typekey": "swipe", "typename": "Fact or fiction", "isai": true, "isedited": false, "ishuman": false,
+            "prompt": "Fact or fiction?", "content": "* A", "hint": "", "feedbackcorrect": "", "feedbackwrong": "",
+            "left": 0, "width": 20, "editurl": "#", "deleteurl": "#"}]
     }
 }}
-<div class="aiv-editor" id="aiv-editor-{{cmid}}">
-    <div class="aiv-ed-hero">
+<div class="aiv-editor mds-premium" id="aiv-editor-{{cmid}}">
+
+    <header class="aiv-ed-hero lx-card">
         {{#thumbnail}}<img class="aiv-ed-thumb" src="{{thumbnail}}" alt="">{{/thumbnail}}
         <div class="aiv-ed-hero-text">
-            <span class="aiv-kicker">{{#str}} editinteractions, mod_aiinteractivevideo {{/str}}</span>
-            <h3>{{name}}</h3>
+            <span class="lx-eyebrow">{{#str}} contentcreator, mod_aiinteractivevideo {{/str}}</span>
+            <h2 class="aiv-ed-title">{{name}}</h2>
             <div class="aiv-ed-stats">
-                {{#count}}<span class="aiv-ed-stat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>{{#str}} intro_interactions, mod_aiinteractivevideo, {{count}} {{/str}}</span>{{/count}}
-                <span class="aiv-ed-stat"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{duration}}</span>
-                <span class="aiv-ed-stat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>{{#str}} builtfromtranscript, mod_aiinteractivevideo {{/str}} · {{transcriptlines}}</span>
+                {{#count}}<span class="mds-badge mds-badge--has-icon badge aiv-badge aiv-badge-neutral"><i class="fa-solid fa-star" aria-hidden="true"></i>{{#str}} intro_interactions, mod_aiinteractivevideo, {{count}} {{/str}}</span>{{/count}}
+                <span class="mds-badge mds-badge--has-icon badge aiv-badge aiv-badge-neutral"><i class="fa-regular fa-clock" aria-hidden="true"></i>{{duration}}</span>
+                <span class="mds-badge mds-badge--has-icon badge aiv-badge aiv-badge-neutral"><i class="fa-solid fa-align-left" aria-hidden="true"></i>{{#str}} builtfromtranscript, mod_aiinteractivevideo {{/str}} · {{transcriptlines}}</span>
             </div>
         </div>
         <div class="aiv-ed-actions">
-            <a class="aiv-btn aiv-btn-primary" href="{{viewurl}}">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>{{#str}} preview {{/str}}</span>
+            <a class="mds-btn btn btn-ghost mds-btn--size-md aiv-btn aiv-btn-ghost" href="{{settingsurl}}">
+                <i class="fa-solid fa-gear" aria-hidden="true"></i><span>{{#str}} settings {{/str}}</span>
             </a>
-            <a class="aiv-btn aiv-btn-ghost" href="{{settingsurl}}">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg><span>{{#str}} settings {{/str}}</span>
+            <a class="mds-btn btn btn-secondary mds-btn--size-md aiv-btn aiv-btn-secondary" href="{{viewurl}}">
+                <i class="fa-solid fa-play" aria-hidden="true"></i><span>{{#str}} preview {{/str}}</span>
             </a>
         </div>
-    </div>
+    </header>
 
-    <div class="aiv-ed-build" data-region="build" {{#pending}}data-pending="1"{{/pending}}>
+    {{#paused}}
+    <div class="mds-alert alert alert-warning aiv-mds-alert" role="status">
+        <i class="fa-solid fa-circle-pause aiv-mds-alert-icon" aria-hidden="true"></i>
+        <div class="aiv-mds-alert-body">
+            <strong class="mds-alert-title">{{#str}} ra_paused_title, mod_aiinteractivevideo {{/str}}</strong>
+            <p>{{#str}} ra_paused_body, mod_aiinteractivevideo {{/str}}</p>
+        </div>
+    </div>
+    {{/paused}}
+
+    {{#awaiting}}
+    <section class="aiv-review lx-card" aria-labelledby="aiv-review-title-{{cmid}}">
+        <div class="aiv-review-head">
+            <span class="aiv-review-icon" aria-hidden="true"><i class="fa-solid fa-user-check"></i></span>
+            <div>
+                <span class="lx-eyebrow">{{#str}} ra_step, mod_aiinteractivevideo {{/str}}</span>
+                <h3 id="aiv-review-title-{{cmid}}">{{#str}} ra_review_title, mod_aiinteractivevideo {{/str}}</h3>
+                <p class="aiv-muted">{{#str}} ra_review_intro, mod_aiinteractivevideo {{/str}}</p>
+            </div>
+        </div>
+        <ul class="aiv-review-checks">
+            <li><i class="fa-solid fa-key" aria-hidden="true"></i><span>{{#str}} ra_check_answers, mod_aiinteractivevideo {{/str}}</span></li>
+            <li><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span>{{#str}} ra_check_times, mod_aiinteractivevideo {{/str}}</span></li>
+            <li><i class="fa-solid fa-language" aria-hidden="true"></i><span>{{#str}} ra_check_wording, mod_aiinteractivevideo {{/str}}</span></li>
+        </ul>
+        <div class="aiv-review-stats">
+            <div class="aiv-stat-tile"><span class="lx-eyebrow">{{#str}} ra_stat_ai, mod_aiinteractivevideo {{/str}}</span><span class="lx-stat">{{aistats.aitotal}}</span></div>
+            <div class="aiv-stat-tile"><span class="lx-eyebrow">{{#str}} ra_stat_edited, mod_aiinteractivevideo {{/str}}</span><span class="lx-stat">{{aistats.edited}}</span></div>
+            <div class="aiv-stat-tile"><span class="lx-eyebrow">{{#str}} ra_stat_human, mod_aiinteractivevideo {{/str}}</span><span class="lx-stat">{{aistats.human}}</span></div>
+        </div>
+        <form class="aiv-review-form" method="post" action="{{publishurl}}">
+            <input type="hidden" name="action" value="publish">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <div class="mds-checkbox form-check aiv-checkbox">
+                <input class="mds-checkbox-input form-check-input" type="checkbox" name="checked" value="1" id="aiv-checked-{{cmid}}" required data-region="reviewcheck">
+                <label class="mds-checkbox-label form-check-label" for="aiv-checked-{{cmid}}">{{#str}} ra_checkbox, mod_aiinteractivevideo {{/str}}</label>
+            </div>
+            <button type="submit" class="mds-btn btn btn-primary mds-btn--size-md aiv-btn aiv-btn-primary" data-region="publish" disabled>
+                <i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span>{{#str}} ra_publish, mod_aiinteractivevideo {{/str}}</span>
+            </button>
+        </form>
+    </section>
+    {{/awaiting}}
+    {{^awaiting}}{{#hasai}}{{#reviewedby}}
+    <p class="aiv-published-line"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>{{reviewedby}} · {{#str}} ra_editedshare, mod_aiinteractivevideo, {"edited": {{aistats.edited}}, "total": {{aistats.aitotal}}, "percent": {{aistats.editedpercent}}} {{/str}}</p>
+    {{/reviewedby}}{{/hasai}}{{/awaiting}}
+
+    <section class="aiv-ed-build lx-card" data-region="build" {{#pending}}data-pending="1"{{/pending}}>
         <div class="aiv-ed-build-text">
-            <h4>{{#str}} builder, mod_aiinteractivevideo {{/str}}</h4>
-            {{^configured}}<div class="aiv-alert">{{#str}} lmslabs_notconfigured, mod_aiinteractivevideo {{/str}}</div>{{/configured}}
+            <h3>{{#str}} builder, mod_aiinteractivevideo {{/str}}</h3>
+            {{^configured}}<div class="mds-alert alert alert-warning aiv-mds-alert" role="status"><i class="fa-solid fa-plug-circle-exclamation aiv-mds-alert-icon" aria-hidden="true"></i><div class="aiv-mds-alert-body"><p>{{#str}} lmslabs_notconfigured, mod_aiinteractivevideo {{/str}}</p></div></div>{{/configured}}
             {{#configured}}
             {{#pending}}<p class="aiv-muted">{{#str}} lmslabs_building, mod_aiinteractivevideo {{/str}}</p>{{/pending}}
             {{#failed}}
-            <div class="aiv-alert" role="alert">
-                {{failmessage}}
-                {{#buyurl}} <a href="{{buyurl}}" target="_blank" rel="noopener">{{#str}} lmslabs_buy, mod_aiinteractivevideo {{/str}}</a>{{/buyurl}}
+            <div class="mds-alert alert alert-danger aiv-mds-alert" role="alert">
+                <i class="fa-solid fa-triangle-exclamation aiv-mds-alert-icon" aria-hidden="true"></i>
+                <div class="aiv-mds-alert-body"><p>{{failmessage}}{{#buyurl}} <a class="mds-link" href="{{buyurl}}" target="_blank" rel="noopener">{{#str}} lmslabs_buy, mod_aiinteractivevideo {{/str}}</a>{{/buyurl}}</p></div>
             </div>
             {{/failed}}
             {{^pending}}{{^failed}}
@@ -68,22 +121,21 @@
             {{/failed}}{{/pending}}
             {{/configured}}
         </div>
-        {{#configured}}
+        {{#configured}}{{^paused}}
         <div class="aiv-ed-build-actions">
             {{#failed}}
-            <button type="button" class="aiv-btn aiv-btn-primary" data-action="retry">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6"/><path d="M4.5 15a8 8 0 102-8.5L4 10"/></svg>
-                <span>{{#str}} lmslabs_retry, mod_aiinteractivevideo {{/str}}</span>
+            <button type="button" class="mds-btn btn btn-primary mds-btn--size-md aiv-btn aiv-btn-primary" data-action="retry">
+                <i class="fa-solid fa-rotate-right" aria-hidden="true"></i><span>{{#str}} lmslabs_retry, mod_aiinteractivevideo {{/str}}</span>
             </button>
             {{/failed}}
             {{^pending}}{{^failed}}
-            <button type="button" class="aiv-btn {{#hassections}}aiv-btn-ghost{{/hassections}}{{^hassections}}aiv-btn-primary{{/hassections}}" data-action="regenerate">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+            <button type="button" class="mds-btn btn {{#hassections}}btn-secondary aiv-btn-secondary{{/hassections}}{{^hassections}}btn-primary aiv-btn-primary{{/hassections}} mds-btn--size-md aiv-btn" data-action="regenerate">
+                <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
                 <span>{{#hassections}}{{#str}} lmslabs_regenerate, mod_aiinteractivevideo, {{cost}} {{/str}}{{/hassections}}{{^hassections}}{{#str}} lmslabs_create, mod_aiinteractivevideo, {{cost}} {{/str}}{{/hassections}}</span>
             </button>
             {{/failed}}{{/pending}}
         </div>
-        {{/configured}}
+        {{/paused}}{{/configured}}
         <div class="aiv-ed-progress" data-region="progress" {{^pending}}hidden{{/pending}}>
             <div class="aiv-building-orb" aria-hidden="true"><span></span><span></span><span></span></div>
             <ol class="aiv-building-steps">
@@ -93,7 +145,7 @@
                 <li>{{#str}} building_ai4, mod_aiinteractivevideo {{/str}}</li>
             </ol>
         </div>
-    </div>
+    </section>
 
     {{#hassections}}
     <div class="aiv-ed-timeline" aria-hidden="true">
@@ -103,19 +155,25 @@
 
     <ol class="aiv-ed-list">
         {{#sections}}
-        <li class="aiv-ed-item">
+        <li class="aiv-ed-item lx-card{{#isai}} aiv-ai-content{{/isai}}{{#isedited}} aiv-ai-content{{/isedited}}" {{#isai}}data-ai-generated="ai"{{/isai}}{{#isedited}}data-ai-generated="ai-edited"{{/isedited}}>
             <div class="aiv-ed-item-head">
                 <span class="aiv-ed-num">{{number}}</span>
                 <div class="aiv-ed-item-titles">
                     <strong>{{title}}</strong>
-                    <span class="aiv-ed-item-meta"><span class="aiv-typechip aiv-type-{{typekey}}">{{typename}}</span><span>{{start}} – {{end}}</span></span>
+                    <span class="aiv-ed-item-meta">
+                        <span class="mds-badge badge aiv-badge aiv-typechip aiv-type-{{typekey}}">{{typename}}</span>
+                        {{#isai}}<span class="mds-badge mds-badge--has-icon badge aiv-badge aiv-badge-ai"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>{{#str}} ra_badge_draft, mod_aiinteractivevideo {{/str}}</span>{{/isai}}
+                        {{#isedited}}<span class="mds-badge mds-badge--has-icon badge aiv-badge aiv-badge-edited"><i class="fa-solid fa-user-pen" aria-hidden="true"></i>{{#str}} ra_badge_edited, mod_aiinteractivevideo {{/str}}</span>{{/isedited}}
+                        {{#ishuman}}<span class="mds-badge mds-badge--has-icon badge aiv-badge aiv-badge-neutral"><i class="fa-solid fa-user" aria-hidden="true"></i>{{#str}} ra_badge_human, mod_aiinteractivevideo {{/str}}</span>{{/ishuman}}
+                        <span class="aiv-ed-time"><i class="fa-regular fa-clock" aria-hidden="true"></i>{{start}} – {{end}}</span>
+                    </span>
                 </div>
                 <div class="aiv-ed-item-actions">
-                    <a class="aiv-btn aiv-btn-ghost aiv-btn-sm" href="{{editurl}}">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg><span>{{#str}} edit {{/str}}</span>
+                    <a class="mds-btn btn btn-secondary mds-btn--size-sm aiv-btn aiv-btn-secondary aiv-btn-sm" href="{{editurl}}">
+                        <i class="fa-solid fa-pen" aria-hidden="true"></i><span>{{#str}} edit {{/str}}</span>
                     </a>
-                    <a class="aiv-btn aiv-btn-danger aiv-btn-sm" href="{{deleteurl}}" data-action="deletesection" aria-label="{{#str}} deletesection, mod_aiinteractivevideo {{/str}}">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+                    <a class="mds-btn btn btn-outline-danger mds-btn--size-sm mds-btn--icon-only aiv-btn aiv-btn-danger aiv-btn-sm aiv-btn-icon" href="{{deleteurl}}" data-action="deletesection" aria-label="{{#str}} deletesection, mod_aiinteractivevideo {{/str}}" title="{{#str}} deletesection, mod_aiinteractivevideo {{/str}}">
+                        <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                     </a>
                 </div>
             </div>
@@ -130,9 +188,18 @@
         {{/sections}}
     </ol>
     {{#hassections}}
-    <a class="aiv-btn aiv-btn-ghost aiv-ed-add" href="{{addurl}}">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>{{#str}} add {{/str}}</span>
+    <a class="mds-btn btn btn-secondary mds-btn--size-md aiv-btn aiv-btn-secondary aiv-ed-add" href="{{addurl}}">
+        <i class="fa-solid fa-plus" aria-hidden="true"></i><span>{{#str}} addinteraction, mod_aiinteractivevideo {{/str}}</span>
     </a>
     {{/hassections}}
 
+    <details class="aiv-literacy lx-card">
+        <summary><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span>{{#str}} ra_literacy_title, mod_aiinteractivevideo {{/str}}</span></summary>
+        <div class="aiv-literacy-grid">
+            <div><h4>{{#str}} ra_lit_what_h, mod_aiinteractivevideo {{/str}}</h4><p>{{#str}} ra_lit_what, mod_aiinteractivevideo {{/str}}</p></div>
+            <div><h4>{{#str}} ra_lit_limits_h, mod_aiinteractivevideo {{/str}}</h4><p>{{#str}} ra_lit_limits, mod_aiinteractivevideo {{/str}}</p></div>
+            <div><h4>{{#str}} ra_lit_you_h, mod_aiinteractivevideo {{/str}}</h4><p>{{#str}} ra_lit_you, mod_aiinteractivevideo {{/str}}</p></div>
+            <div><h4>{{#str}} ra_lit_report_h, mod_aiinteractivevideo {{/str}}</h4><p>{{#str}} ra_lit_report, mod_aiinteractivevideo {{/str}}</p></div>
+        </div>
+    </details>
 </div>

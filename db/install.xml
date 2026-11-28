@@ -19,13 +19,16 @@
         <FIELD NAME="numinteractions" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="5" SEQUENCE="false"/>
         <FIELD NAME="generator" TYPE="char" LENGTH="10" NOTNULL="true" DEFAULT="builtin" SEQUENCE="false" COMMENT="builtin or ai"/>
         <FIELD NAME="genstatus" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="0 ready, 1 AI generation pending, 2 AI generation failed"/>
+        <FIELD NAME="reviewstatus" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="0 published, 1 AI draft waiting for a teacher to review and publish"/>
+        <FIELD NAME="reviewedby" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Teacher who last published the AI draft"/>
+        <FIELD NAME="timereviewed" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="types" TYPE="char" LENGTH="255" NOTNULL="true" DEFAULT="" SEQUENCE="false" COMMENT="Comma separated allowed interaction types"/>
         <FIELD NAME="allowlearn" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
         <FIELD NAME="allowtest" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
         <FIELD NAME="preventskip" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
         <FIELD NAME="sounds" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
         <FIELD NAME="leaderboard" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
-        <FIELD NAME="accent" TYPE="char" LENGTH="10" NOTNULL="true" DEFAULT="indigo" SEQUENCE="false"/>
+        <FIELD NAME="accent" TYPE="char" LENGTH="10" NOTNULL="true" DEFAULT="blue" SEQUENCE="false"/>
         <FIELD NAME="maxtries" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="3" SEQUENCE="false" COMMENT="Test mode tries per interaction before moving on, 0 unlimited"/>
         <FIELD NAME="scoremode" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="1 first try only, 2 any try before the answer is shown"/>
         <FIELD NAME="grade" TYPE="number" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" DECIMALS="5"/>
@@ -53,6 +56,8 @@
         <FIELD NAME="hint" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
         <FIELD NAME="feedbackcorrect" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
         <FIELD NAME="feedbackwrong" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="aiorigin" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="0 written by a person, 1 drafted by AI, 2 drafted by AI then edited by a person"/>
+        <FIELD NAME="airequestid" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false" COMMENT="LMS Labs request that drafted this interaction"/>
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
       </FIELDS>
@@ -115,6 +120,30 @@
       </KEYS>
       <INDEXES>
         <INDEX NAME="attemptsection" UNIQUE="true" FIELDS="attemptid, sectionid"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="aiinteractivevideo_ailog" COMMENT="Responsible AI decision log: AI drafts and the people who reviewed and published them">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="aiinteractivevideoid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Teacher who asked for the draft or published it"/>
+        <FIELD NAME="action" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="generated, published or blocked"/>
+        <FIELD NAME="requestid" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="model" TYPE="char" LENGTH="100" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="credits" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="aicount" TYPE="int" LENGTH="6" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Interactions drafted by AI"/>
+        <FIELD NAME="editedcount" TYPE="int" LENGTH="6" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="AI interactions a person changed before publishing"/>
+        <FIELD NAME="reviewsecs" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Time between the draft being opened and published"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="aiinteractivevideoid" TYPE="foreign" FIELDS="aiinteractivevideoid" REFTABLE="aiinteractivevideo" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="userid" UNIQUE="false" FIELDS="userid"/>
+        <INDEX NAME="timecreated" UNIQUE="false" FIELDS="timecreated"/>
       </INDEXES>
     </TABLE>
   </TABLES>

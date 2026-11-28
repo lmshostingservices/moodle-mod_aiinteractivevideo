@@ -73,6 +73,37 @@ final class provider_test extends provider_testcase {
         $this->assertContains('aiinteractivevideo_response', $names);
         $this->assertContains('youtube', $names);
         $this->assertContains('core_grades', $names);
+        $this->assertContains('aiinteractivevideo_ailog', $names);
+    }
+
+    /**
+     * Teachers in the responsible AI decision log: found, exported, and removed from the log without losing the entry.
+     */
+    public function test_ailog(): void {
+        global $DB;
+        $this->setup_data();
+        $teacher = $this->getDataGenerator()->create_user();
+        $instance = $DB->get_record('aiinteractivevideo', ['id' => $this->instance->id]);
+        \mod_aiinteractivevideo\local\responsible_ai::log($instance, (int)$teacher->id, 'generated', ['aicount' => 2]);
+        \mod_aiinteractivevideo\local\responsible_ai::publish($instance, (int)$teacher->id);
+
+        $this->assertContains(
+            (int)$this->context->id,
+            array_map('intval', provider::get_contexts_for_userid($teacher->id)->get_contextids())
+        );
+        $userlist = new userlist($this->context, 'mod_aiinteractivevideo');
+        provider::get_users_in_context($userlist);
+        $this->assertContains((int)$teacher->id, array_map('intval', $userlist->get_userids()));
+
+        $this->export_context_data_for_user($teacher->id, $this->context, 'mod_aiinteractivevideo');
+        $data = writer::with_context($this->context)->get_data([get_string('ra_heading', 'mod_aiinteractivevideo')]);
+        $this->assertCount(2, $data->log);
+        $this->assertNotEmpty($data->publishedaidraft);
+
+        provider::delete_data_for_user(new approved_contextlist($teacher, 'mod_aiinteractivevideo', [$this->context->id]));
+        $this->assertFalse($DB->record_exists('aiinteractivevideo_ailog', ['userid' => $teacher->id]));
+        $this->assertEquals(2, $DB->count_records('aiinteractivevideo_ailog', ['aiinteractivevideoid' => $instance->id]));
+        $this->assertEquals(0, $DB->get_field('aiinteractivevideo', 'reviewedby', ['id' => $instance->id]));
     }
 
     /**

@@ -23,10 +23,11 @@
     {
         "sectionid": 5, "typekey": "ordering", "typename": "Sequence", "ic": {"list": true},
         "counter": "Interaction 2 of 5", "title": "The experiment", "prompt": "Put the steps in order",
-        "how": "Drag the cards", "learn": true, "hashint": true, "triesleft": "", "selectcount": ""
+        "how": "Drag the cards", "learn": true, "aigenerated": "ai",
+        "sourcetype": "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia", "hashint": true, "triesleft": "", "selectcount": ""
     }
 }}
-<div class="aiv-card aiv-card-{{typekey}}" data-region="card" role="group" aria-label="{{counter}}">
+<div class="aiv-card aiv-card-{{typekey}}{{#aigenerated}} aiv-ai-content{{/aigenerated}}" data-region="card" role="group" aria-label="{{counter}}"{{#aigenerated}} data-ai-generated="{{aigenerated}}" data-ai-digital-source-type="{{sourcetype}}"{{/aigenerated}}>
     <div class="aiv-card-glow" aria-hidden="true"></div>
     <div class="aiv-card-head">
         <span class="aiv-type-badge aiv-type-{{typekey}}">{{> mod_aiinteractivevideo/icon }}<span>{{typename}}</span></span>

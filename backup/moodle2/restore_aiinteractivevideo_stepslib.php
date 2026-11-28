@@ -58,6 +58,8 @@ class restore_aiinteractivevideo_activity_structure_step extends restore_activit
         $data->timemodified = time();
         // A queued AI build does not travel with the backup: the built interactions are restored instead.
         $data->genstatus = 0;
+        // Who published the AI draft: kept when that user comes with the restore, otherwise nobody.
+        $data->reviewedby = empty($data->reviewedby) ? 0 : (int)$this->get_mappingid('user', $data->reviewedby);
         $newid = $DB->insert_record('aiinteractivevideo', $data);
         $this->apply_activity_instance($newid);
     }

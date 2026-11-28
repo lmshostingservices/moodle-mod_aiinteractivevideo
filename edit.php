@@ -28,6 +28,7 @@ require_once(__DIR__ . '/lib.php');
 use mod_aiinteractivevideo\local\lmslabs;
 use mod_aiinteractivevideo\local\interaction;
 use mod_aiinteractivevideo\local\manager;
+use mod_aiinteractivevideo\local\responsible_ai;
 use mod_aiinteractivevideo\local\transcript;
 use mod_aiinteractivevideo\local\video;
 use mod_aiinteractivevideo\local\youtube;
@@ -64,6 +65,24 @@ if ($action === 'delete') {
     redirect($url, get_string('sectiondeleted', 'mod_aiinteractivevideo'), null, \core\output\notification::NOTIFY_SUCCESS);
 }
 
+if ($action === 'publish') {
+    // Human oversight (EU AI Act Article 14): only a teacher who confirms the check can publish an AI draft.
+    require_sesskey();
+    if (!optional_param('checked', 0, PARAM_BOOL)) {
+        redirect(
+            $url,
+            get_string('ra_publish_needcheck', 'mod_aiinteractivevideo'),
+            null,
+            \core\output\notification::NOTIFY_ERROR
+        );
+    }
+    if (responsible_ai::awaiting_review($instance)) {
+        responsible_ai::publish($instance, (int)$USER->id);
+    }
+    redirect($url, get_string('ra_published', 'mod_aiinteractivevideo'), null, \core\output\notification::NOTIFY_SUCCESS);
+}
+
+responsible_ai::start_review($instance);
 $sections = array_values(manager::get_sections($instance->id));
 $cues = transcript::parse((string)$instance->transcript, (int)$instance->videoduration);
 $duration = (int)$instance->videoduration ?: (int)ceil($sections ? end($sections)->endtime : transcript::estimated_end($cues));
@@ -78,6 +97,9 @@ foreach ($sections as $i => $section) {
         'end' => transcript::clock((float)$section->endtime),
         'typekey' => $section->type,
         'typename' => get_string($section->type, 'mod_aiinteractivevideo'),
+        'isai' => (int)$section->aiorigin === responsible_ai::ORIGIN_AI,
+        'isedited' => (int)$section->aiorigin === responsible_ai::ORIGIN_AI_EDITED,
+        'ishuman' => (int)$section->aiorigin === responsible_ai::ORIGIN_HUMAN,
         'prompt' => $content['prompt'] ?? '',
         'content' => $content ? interaction::to_text($section->type, $content) : '',
         'hint' => $section->hint,
@@ -102,6 +124,19 @@ foreach ($sections as $i => $section) {
 }
 
 $failed = (int)$instance->genstatus === manager::GEN_FAILED;
+$aistats = responsible_ai::stats((int)$instance->id);
+$aistats['aitotal'] = $aistats['ai'] + $aistats['edited'];
+$aistats['editedpercent'] = $aistats['aitotal'] ? (int)round(100 * $aistats['edited'] / $aistats['aitotal']) : 0;
+$reviewer = '';
+if (
+    !responsible_ai::awaiting_review($instance) && $instance->reviewedby
+        && ($user = core_user::get_user((int)$instance->reviewedby))
+) {
+    $reviewer = get_string('ra_publishedby', 'mod_aiinteractivevideo', (object)[
+        'name' => fullname($user),
+        'date' => userdate((int)$instance->timereviewed, get_string('strftimedatetimeshort', 'core_langconfig')),
+    ]);
+}
 $error = $failed ? manager::generation_error($instance->id) : null;
 $templatedata = [
     'cmid' => $cm->id,
@@ -122,6 +157,13 @@ $templatedata = [
     'failmessage' => $error['message'] ?? get_string('aistatusfailed', 'mod_aiinteractivevideo'),
     'buyurl' => $error['buyurl'] ?? '',
     'pending' => (int)$instance->genstatus === manager::GEN_PENDING,
+    'paused' => responsible_ai::paused(),
+    'awaiting' => responsible_ai::awaiting_review($instance) && !empty($rows),
+    'publishurl' => $url->out(false),
+    'sesskey' => sesskey(),
+    'aistats' => $aistats,
+    'hasai' => ($aistats['ai'] + $aistats['edited']) > 0,
+    'reviewedby' => $reviewer,
 ];
 
 $PAGE->requires->js_call_amd('mod_aiinteractivevideo/builder', 'init', ['#aiv-editor-' . $cm->id, (int)$cm->id]);

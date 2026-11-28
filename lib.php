@@ -97,7 +97,7 @@ function mod_aiinteractivevideo_prepare_instance_data(stdClass $data): stdClass 
         $data->numinteractions = max(1, min(20, (int)$data->numinteractions));
     }
     if (isset($data->accent) && !array_key_exists($data->accent, mod_aiinteractivevideo_accents())) {
-        $data->accent = 'indigo';
+        $data->accent = 'blue';
     }
     return $data;
 }
@@ -109,13 +109,13 @@ function mod_aiinteractivevideo_prepare_instance_data(stdClass $data): stdClass 
  */
 function mod_aiinteractivevideo_accents(): array {
     return [
-        'indigo' => '#4f46e5',
-        'violet' => '#7c3aed',
-        'blue' => '#2563eb',
-        'teal' => '#0d9488',
-        'emerald' => '#059669',
-        'rose' => '#e11d48',
-        'amber' => '#d97706',
+        'blue' => '#0f6cbf',
+        'indigo' => '#6610f2',
+        'violet' => '#613d7c',
+        'teal' => '#20c997',
+        'emerald' => '#357a32',
+        'rose' => '#db1a74',
+        'amber' => '#cc5e13',
     ];
 }
 

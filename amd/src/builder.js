@@ -49,6 +49,17 @@ export const init = async(selector, cmid) => {
         seg.style.width = `${seg.dataset.width}%`;
     });
 
+    // Human oversight: "Publish to learners" only works once the teacher confirms the check.
+    const check = root.querySelector('[data-region="reviewcheck"]');
+    const publish = root.querySelector('[data-region="publish"]');
+    if (check && publish) {
+        const sync = () => {
+            publish.disabled = !check.checked;
+        };
+        check.addEventListener('change', sync);
+        sync();
+    }
+
     // A generation was requested when the settings were saved: finish it here.
     const build = root.querySelector('[data-region="build"]');
     if (build && build.dataset.pending) {

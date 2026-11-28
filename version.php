@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_aiinteractivevideo';
-$plugin->version   = 2026111300;
-$plugin->release   = '1.2.1';
+$plugin->version   = 2026112800;
+$plugin->release   = '1.3.0';
 $plugin->requires  = 2024042200; // Moodle 4.4.
 $plugin->maturity  = MATURITY_STABLE;

@@ -94,6 +94,56 @@ if ($ADMIN->fulltree) {
         ''
     ));
 
+    // Responsible AI (EU AI Act).
+    $ra = \mod_aiinteractivevideo\local\responsible_ai::class;
+    $oversight = '';
+    try {
+        $o = $ra::oversight(time() - 365 * DAYSECS);
+        $o['review'] = $o['medianreview'] ? format_time($o['medianreview']) : '-';
+        $oversight = html_writer::div(s(get_string('ra_oversight', 'mod_aiinteractivevideo', (object)$o)), 'alert alert-info');
+        if ($o['aicount'] >= 20 && $o['editedpercent'] < 5) {
+            $oversight .= html_writer::div(s(get_string('ra_oversight_low', 'mod_aiinteractivevideo')), 'alert alert-warning');
+        }
+        $oversight .= html_writer::link(
+            new moodle_url('/mod/aiinteractivevideo/ailog.php'),
+            get_string('ra_log_download', 'mod_aiinteractivevideo'),
+            ['class' => 'btn btn-secondary btn-sm']
+        );
+    } catch (\dml_exception $e) {
+        // The log table does not exist until the upgrade has run.
+        $oversight = '';
+    }
+    $settings->add(new admin_setting_heading(
+        'mod_aiinteractivevideo/raheading',
+        get_string('ra_heading', 'mod_aiinteractivevideo'),
+        get_string('ra_heading_desc', 'mod_aiinteractivevideo') . $oversight
+    ));
+    $settings->add(new admin_setting_configcheckbox(
+        'mod_aiinteractivevideo/aipaused',
+        get_string('ra_aipaused', 'mod_aiinteractivevideo'),
+        get_string('ra_aipaused_desc', 'mod_aiinteractivevideo'),
+        0
+    ));
+    $settings->add(new admin_setting_configcheckbox(
+        'mod_aiinteractivevideo/requirereview',
+        get_string('ra_requirereview', 'mod_aiinteractivevideo'),
+        get_string('ra_requirereview_desc', 'mod_aiinteractivevideo'),
+        1
+    ));
+    $settings->add(new admin_setting_configcheckbox(
+        'mod_aiinteractivevideo/learnernotice',
+        get_string('ra_learnernotice', 'mod_aiinteractivevideo'),
+        get_string('ra_learnernotice_desc', 'mod_aiinteractivevideo'),
+        1
+    ));
+    $settings->add(new admin_setting_configtext(
+        'mod_aiinteractivevideo/logretention',
+        get_string('ra_logretention', 'mod_aiinteractivevideo'),
+        get_string('ra_logretention_desc', 'mod_aiinteractivevideo'),
+        365,
+        PARAM_INT
+    ));
+
     $counts = [];
     for ($i = 1; $i <= 20; $i++) {
         $counts[$i] = $i;

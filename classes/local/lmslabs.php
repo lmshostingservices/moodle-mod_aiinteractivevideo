@@ -198,10 +198,12 @@ class lmslabs {
             throw new lmslabs_exception(lmslabs_exception::BADRESPONSE);
         }
         $credits = $data['credits'] ?? null;
+        $model = $data['model'] ?? '';
         return [
             'output' => $output,
             'credits' => is_numeric($credits) ? (int)$credits : null,
             'replayed' => !empty($data['replayed']),
+            'model' => is_string($model) ? clean_param(\core_text::substr($model, 0, 100), PARAM_TEXT) : '',
         ];
     }
 

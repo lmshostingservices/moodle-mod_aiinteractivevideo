@@ -36,13 +36,14 @@ class backup_aiinteractivevideo_activity_structure_step extends backup_activity_
 
         $root = new backup_nested_element('aiinteractivevideo', ['id'], [
             'name', 'intro', 'introformat', 'videosource', 'videourl', 'videoid', 'videoduration', 'transcript', 'numinteractions',
-            'generator', 'genstatus', 'types', 'allowlearn', 'allowtest', 'preventskip', 'sounds', 'leaderboard', 'accent',
+            'generator', 'genstatus', 'reviewstatus', 'reviewedby', 'timereviewed',
+            'types', 'allowlearn', 'allowtest', 'preventskip', 'sounds', 'leaderboard', 'accent',
             'maxtries', 'scoremode', 'grade', 'grademethod', 'maxattempts', 'completionfinish', 'timecreated', 'timemodified',
         ]);
         $sections = new backup_nested_element('sections');
         $section = new backup_nested_element('section', ['id'], [
             'sortorder', 'title', 'starttime', 'endtime', 'type', 'content', 'hint', 'feedbackcorrect', 'feedbackwrong',
-            'timecreated', 'timemodified',
+            'aiorigin', 'airequestid', 'timecreated', 'timemodified',
         ]);
         $attempts = new backup_nested_element('attempts');
         $attempt = new backup_nested_element('attempt', ['id'], [
@@ -55,6 +56,7 @@ class backup_aiinteractivevideo_activity_structure_step extends backup_activity_
             'timespent', 'response', 'timecreated', 'timemodified',
         ]);
 
+        $root->annotate_ids('user', 'reviewedby');
         $root->add_child($sections);
         $sections->add_child($section);
         $root->add_child($attempts);

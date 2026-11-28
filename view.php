@@ -50,7 +50,9 @@ $canattempt = !isguestuser() && ($canmanage || has_capability('mod/aiinteractive
 $sections = manager::get_sections($instance->id);
 // A queued AI build hides the activity from learners for up to 15 minutes; after that the built-in version is used.
 $pending = (int)$instance->genstatus === manager::GEN_PENDING && time() - (int)$instance->timemodified < 900;
-$ready = $sections && video::has_video($instance, $context) && (!$pending || $canmanage);
+$awaiting = \mod_aiinteractivevideo\local\responsible_ai::awaiting_review($instance);
+// Human oversight (EU AI Act Article 14): learners only see interactions a teacher has published.
+$ready = $sections && video::has_video($instance, $context) && (!$pending || $canmanage) && (!$awaiting || $canmanage);
 $videosource = video::source($instance);
 $summary = manager::user_summary($instance, (int)$USER->id);
 
@@ -169,6 +171,20 @@ $config = [
     'pending' => $pending,
 ];
 
+// Transparency (EU AI Act Article 50): tell learners which content was drafted by AI, and mark it for machines.
+$ainotice = null;
+$aistats = \mod_aiinteractivevideo\local\responsible_ai::stats((int)$instance->id);
+if (\mod_aiinteractivevideo\local\responsible_ai::learner_notice() && ($aistats['ai'] + $aistats['edited']) > 0) {
+    $key = $aistats['human'] || $aistats['edited'] ? 'ra_notice_mixed' : 'ra_notice_ai';
+    $ainotice = [
+        'generated' => $aistats['ai'] && !$aistats['edited'] && !$aistats['human'] ? 'ai' : 'ai-edited',
+        'sourcetype' => $aistats['ai'] && !$aistats['edited'] && !$aistats['human']
+            ? \mod_aiinteractivevideo\local\responsible_ai::SOURCE_AI
+            : \mod_aiinteractivevideo\local\responsible_ai::SOURCE_MIXED,
+        'text' => get_string($key, 'mod_aiinteractivevideo'),
+    ];
+}
+
 $templatedata = [
     'uniqid' => 'aiv-' . $cm->id,
     'config' => json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT),
@@ -193,6 +209,8 @@ $templatedata = [
     'reporturl' => has_capability('mod/aiinteractivevideo:viewreports', $context)
         ? (new moodle_url('/mod/aiinteractivevideo/report.php', ['id' => $cm->id]))->out(false) : null,
     'guest' => !$canattempt,
+    'awaitingreview' => $awaiting && $canmanage && $sections,
+    'ainotice' => $ainotice,
     'passpoints' => $passpoints ? format_float($passpoints, -1) : '',
 ];
 

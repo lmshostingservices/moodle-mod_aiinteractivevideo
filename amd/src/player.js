@@ -35,6 +35,10 @@ import {Video} from 'mod_aiinteractivevideo/youtube';
 import {Video as FileVideo} from 'mod_aiinteractivevideo/filevideo';
 import * as Interactions from 'mod_aiinteractivevideo/interactions';
 
+/** IPTC digital source types: machine-readable marking of AI-drafted content (EU AI Act Article 50(2)). */
+const AI_SOURCE = 'http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia';
+const AI_SOURCE_MIXED = 'http://cv.iptc.org/newscodes/digitalsourcetype/compositeWithTrainedAlgorithmicMedia';
+
 const COMPONENT = 'mod_aiinteractivevideo';
 const STRING_KEYS = [
     'play', 'pause', 'yourturn', 'interactionof', 'pointsearned', 'wrong', 'skipped', 'continuevideo', 'finish',
@@ -905,6 +909,8 @@ class Player {
             how: S[`${section.type}_how`],
             learn: this.mode === 'learn',
             hashint: section.hashint,
+            aigenerated: section.aigenerated || '',
+            sourcetype: section.aigenerated === 'ai' ? AI_SOURCE : AI_SOURCE_MIXED,
             triesleft: triesText,
             selectcount: section.selectcount ? fmt(S.selectedof, {count: 0, total: section.selectcount}) : '',
         });

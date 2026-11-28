@@ -27,6 +27,12 @@ namespace mod_aiinteractivevideo\local;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class ai_generator {
+    /** @var string Model reported by LMS Labs for the last generation (decision log). */
+    public static $lastmodel = '';
+
+    /** @var bool Whether the last generation was a replay of an earlier, already charged answer. */
+    public static $lastreplayed = false;
+
     /** @var int Transcript characters sent to the model. */
     private const MAXCHARS = 60000;
 
@@ -170,6 +176,8 @@ class ai_generator {
      */
     public static function generate(\stdClass $instance, string $body): array {
         $result = lmslabs::send($body);
+        self::$lastmodel = (string)($result['model'] ?? '');
+        self::$lastreplayed = !empty($result['replayed']);
         // Client Portal (when installed) bills the client. A replayed answer was already charged once, so the
         // idempotency key makes sure it is counted once.
         if (method_exists('\\local_clientportal\\api', 'record_lmslabs_call')) {

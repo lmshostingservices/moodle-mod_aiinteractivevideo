@@ -101,8 +101,29 @@ if ($data = $form->get_data()) {
     ];
     if ($section) {
         $record->id = $section->id;
+        // Provenance (EU AI Act Article 50(2)): an AI draft that a person really changed is marked as AI + human.
+        $changed = false;
+        foreach (['title', 'starttime', 'endtime', 'type', 'content', 'hint', 'feedbackcorrect', 'feedbackwrong'] as $field) {
+            $new = $record->$field;
+            $old = $section->$field;
+            if ($field === 'content') {
+                $same = json_decode((string)$new, true) == json_decode((string)$old, true);
+            } else if (is_numeric($new) && is_numeric($old)) {
+                $same = (float)$new === (float)$old;
+            } else {
+                $same = trim((string)$new) === trim((string)$old);
+            }
+            if (!$same) {
+                $changed = true;
+                break;
+            }
+        }
+        if ($changed) {
+            $record->aiorigin = \mod_aiinteractivevideo\local\responsible_ai::origin_after_edit($section);
+        }
         $DB->update_record('aiinteractivevideo_section', $record);
     } else {
+        $record->aiorigin = \mod_aiinteractivevideo\local\responsible_ai::ORIGIN_HUMAN;
         $record->aiinteractivevideoid = $instance->id;
         $record->sortorder = 0;
         $record->timecreated = $record->timemodified;

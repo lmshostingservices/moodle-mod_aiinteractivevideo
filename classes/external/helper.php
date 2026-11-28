@@ -120,6 +120,12 @@ class helper {
             'points' => new external_value(PARAM_INT, 'Points earned'),
             'tries' => new external_value(PARAM_INT, 'Tries used'),
             'hashint' => new external_value(PARAM_BOOL, 'Whether a hint is available'),
+            'aigenerated' => new external_value(
+                PARAM_ALPHAEXT,
+                'Provenance: ai (drafted by AI), ai-edited (AI draft changed by a person) or empty (written by a person)',
+                VALUE_DEFAULT,
+                ''
+            ),
             'prompt' => new external_value(PARAM_TEXT, 'Instruction'),
             'selectcount' => new external_value(PARAM_INT, 'Number of choices to select'),
             'wordlengths' => new external_value(PARAM_SEQUENCE, 'Word lengths for unscramble'),

@@ -61,6 +61,13 @@ class start_attempt extends external_api {
         self::validate_context($context);
         helper::require_can_attempt($context);
         $instance = $DB->get_record('aiinteractivevideo', ['id' => $cm->instance], '*', MUST_EXIST);
+        if (
+            \mod_aiinteractivevideo\local\responsible_ai::awaiting_review($instance)
+                && !has_capability('mod/aiinteractivevideo:manage', $context)
+        ) {
+            // Human oversight: learners never see an AI draft that no teacher has published.
+            throw new \moodle_exception('ra_notpublished', 'mod_aiinteractivevideo');
+        }
         $attempt = manager::start_attempt($instance, (int)$USER->id, $mode, $context);
         $data = manager::attempt_data($instance, $attempt);
         $data['attemptsleft'] = manager::attempts_left($instance, (int)$USER->id);
