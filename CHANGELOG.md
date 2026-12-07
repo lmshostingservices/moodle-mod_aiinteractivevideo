@@ -2,6 +2,12 @@
 
 All notable changes to AI interactive video (mod_aiinteractivevideo) are documented here.
 
+## 1.3.1 - 2026-12-07
+
+### Fixed
+- Code-quality release: passes Moodle's plugin checks (coding style, documentation comments, stylesheet). No changes to features or settings.
+- The database definition no longer declares an empty default on required text fields, which made Moodle print a developer warning while installing the plugin (and stopped Moodle's automated plugin tests from installing it). Existing sites are not affected.
+
 ## [v1.3.0] - 2026-11-28
 
 ### Added: responsible AI (EU AI Act)

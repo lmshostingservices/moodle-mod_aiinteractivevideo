@@ -1,5 +1,11 @@
 # AI interactive video (mod_aiinteractivevideo)
 
+## Summary
+
+Turn a YouTube or MP4 video and its transcript into an interactive, graded Moodle lesson with AI-drafted activities that teachers review before learners see them.
+
+## Description
+
 AI interactive video turns any YouTube video, or your own MP4 video, into an interactive lesson in a couple of minutes. The teacher pastes a YouTube link or uploads an MP4 file, adds the transcript (pasted or uploaded as a file), chooses how many interactions they want, and saves. The transcript is divided into sections where the topic changes, and every section ends with a fun, modern activity made from what was said in that section.
 
 While learners watch, the video pauses at the end of each section and the activity appears beside it. A correct answer continues the video. A wrong answer explains what to listen for and replays the section from its start, so learners hear it again before trying again. Each interaction is worth one point in the gradebook.
